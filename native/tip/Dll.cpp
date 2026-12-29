@@ -42,9 +42,17 @@ std::wstring ClsidString() {
 }
 
 std::wstring ModulePath() {
-    wchar_t path[MAX_PATH] = {};
-    GetModuleFileNameW(g_module, path, MAX_PATH);
-    return path;
+    std::wstring path(MAX_PATH, L'\0');
+    for (;;) {
+        const DWORD len = GetModuleFileNameW(g_module, path.data(), static_cast<DWORD>(path.size()));
+        if (len == 0) return {};
+        if (len < path.size()) {
+            path.resize(len);
+            return path;
+        }
+        if (path.size() >= 32768) return {};
+        path.resize(path.size() * 2);
+    }
 }
 
 bool SetString(HKEY key, const wchar_t* name, const std::wstring& value) {
@@ -53,6 +61,8 @@ bool SetString(HKEY key, const wchar_t* name, const std::wstring& value) {
 }
 
 HRESULT RegisterComServer() {
+    const std::wstring modulePath = ModulePath();
+    if (modulePath.empty()) return SELFREG_E_CLASS;
     std::wstring key = L"Software\\Classes\\CLSID\\" + ClsidString();
     HKEY clsid = nullptr;
     if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, key.c_str(), 0, nullptr, 0, KEY_WRITE, nullptr, &clsid, nullptr) != ERROR_SUCCESS) return SELFREG_E_CLASS;
@@ -60,7 +70,7 @@ HRESULT RegisterComServer() {
     HKEY server = nullptr;
     bool ok = RegCreateKeyExW(clsid, L"InprocServer32", 0, nullptr, 0, KEY_WRITE, nullptr, &server, nullptr) == ERROR_SUCCESS;
     if (ok) {
-        ok = SetString(server, nullptr, ModulePath()) && SetString(server, L"ThreadingModel", L"Apartment");
+        ok = SetString(server, nullptr, modulePath) && SetString(server, L"ThreadingModel", L"Apartment");
         RegCloseKey(server);
     }
     RegCloseKey(clsid);
@@ -90,6 +100,10 @@ HRESULT RegisterProfile() {
                                   reinterpret_cast<void**>(&profiles));
     if (FAILED(hr)) return hr;
     std::wstring icon = ModulePath();
+    if (icon.empty()) {
+        profiles->Release();
+        return E_FAIL;
+    }
     // アイコンはこの DLL のリソースの 1 つ目 (MeltypeTip.rc)
     hr = profiles->RegisterProfile(CLSID_TextService, kLangId, GUID_Profile, kDisplayName, static_cast<ULONG>(wcslen(kDisplayName)), icon.c_str(),
                                    static_cast<ULONG>(icon.size()), 0, nullptr, 0, TRUE, 0);

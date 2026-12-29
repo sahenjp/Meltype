@@ -15,15 +15,27 @@ namespace meltype {
 namespace {
 
 std::wstring StubFolder() {
-    wchar_t path[MAX_PATH] = {};
-    GetModuleFileNameW(g_module, path, MAX_PATH);
-    std::wstring folder = path;
-    return folder.substr(0, folder.find_last_of(L'\\'));
+    std::wstring path(MAX_PATH, L'\0');
+    for (;;) {
+        const DWORD len = GetModuleFileNameW(g_module, path.data(), static_cast<DWORD>(path.size()));
+        if (len == 0) return {};
+        if (len < path.size()) {
+            path.resize(len);
+            break;
+        }
+        // 拡張パスの上限 (32 KiB) を超えても長さが決まらないときは、際限なく伸ばさず諦める。
+        if (path.size() >= 32768) return {};
+        path.resize(path.size() * 2);
+    }
+    const size_t sep = path.find_last_of(L'\\');
+    return sep == std::wstring::npos ? std::wstring() : path.substr(0, sep);
 }
 
 // MeltypeTipImpl.dll.sha256 の内容 (16 進 64 文字)。読めない・形式が違うなら空
 std::wstring CurrentImpl() {
-    HANDLE file = CreateFileW((StubFolder() + L"\\MeltypeTipImpl.dll.sha256").c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+    const std::wstring folder = StubFolder();
+    if (folder.empty()) return {};
+    HANDLE file = CreateFileW((folder + L"\\MeltypeTipImpl.dll.sha256").c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
                               nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (file == INVALID_HANDLE_VALUE) return {};
     char buffer[128] = {};
@@ -45,9 +57,14 @@ ITfTextInputProcessorEx* CreateInner(const std::wstring& hash, HWND window) {
         TipLog(L"stub: MeltypeTipImpl.dll.sha256 を読めません");
         return nullptr;
     }
+    const std::wstring folder = StubFolder();
+    if (folder.empty()) {
+        TipLog(L"stub: 自分のフォルダーを取得できません");
+        return nullptr;
+    }
     // SHA-256 はファイル名にしない。Gecko (Firefox など) は、ファイル名の . より前が 16 桁以上の 16 進数の DLL のロードを拒否する
     // (browser/app/winlauncher/freestanding/DllBlocklist.cpp の DetermineBlockAction)。フォルダー名は判定しない
-    std::wstring path = StubFolder() + L"\\impl\\" + hash + L"\\MeltypeTipImpl.dll";
+    std::wstring path = folder + L"\\impl\\" + hash + L"\\MeltypeTipImpl.dll";
     HMODULE module = LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
     if (module == nullptr) {
         TipLog(L"stub: %s をロードできません: %lu", path.c_str(), GetLastError());
