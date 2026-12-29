@@ -41,21 +41,33 @@ void describe_callback_exception(JNIEnv* env) {
 }
 
 struct CallbackEnvironment {
+    JavaVM* jvm = nullptr;
     JNIEnv* env = nullptr;
     bool attached = false;
-    CallbackEnvironment() {
-        if (!vm) return;
-        if (vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) == JNI_EDETACHED) {
-            if (vm->AttachCurrentThread(&env, nullptr) == JNI_OK) attached = true;
+    explicit CallbackEnvironment(JavaVM* target_vm) : jvm(target_vm) {
+        if (!jvm) return;
+        if (jvm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) == JNI_EDETACHED) {
+            if (jvm->AttachCurrentThread(&env, nullptr) == JNI_OK) attached = true;
         }
     }
-    ~CallbackEnvironment() { if (attached && vm) vm->DetachCurrentThread(); }
+    ~CallbackEnvironment() { if (attached && jvm) jvm->DetachCurrentThread(); }
 };
 
 void conversion_ready() {
-    CallbackEnvironment jni;
-    if (!jni.env || !callback_instance) return;
-    jni.env->CallVoidMethod(callback_instance, ready_method);
+    JavaVM* current_vm = nullptr;
+    jobject instance = nullptr;
+    jmethodID method = nullptr;
+    {
+        // Synchronize with init() writes before invoking JNI outside the lock.
+        std::lock_guard<std::mutex> guard(init_mutex);
+        current_vm = vm;
+        instance = callback_instance;
+        method = ready_method;
+    }
+    if (!current_vm || !instance || !method) return;
+    CallbackEnvironment jni(current_vm);
+    if (!jni.env) return;
+    jni.env->CallVoidMethod(instance, method);
     describe_callback_exception(jni.env);
 }
 
