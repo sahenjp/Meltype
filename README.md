@@ -198,6 +198,17 @@ General Public License for more details.
   <a href="https://github.com/amanetoki7"><img src="https://github.com/amanetoki7.png?size=120" width="60" alt="@amanetoki7" title="@amanetoki7"></a>
   <a href="https://github.com/YukiWorks432"><img src="https://github.com/YukiWorks432.png?size=120" width="60" alt="@YukiWorks432" title="@YukiWorks432"></a>
   <a href="https://github.com/kagankan"><img src="https://github.com/kagankan.png?size=120" width="60" alt="@kagankan" title="@kagankan"></a>
+  <a href="https://github.com/manji6"><img src="https://github.com/manji6.png?size=120" width="60" alt="@manji6" title="@manji6"></a>
+  <a href="https://github.com/SamurAI-234"><img src="https://github.com/SamurAI-234.png?size=120" width="60" alt="@SamurAI-234" title="@SamurAI-234"></a>
+  <a href="https://github.com/takahashikzn"><img src="https://github.com/takahashikzn.png?size=120" width="60" alt="@takahashikzn" title="@takahashikzn"></a>
+  <a href="https://github.com/axasia"><img src="https://github.com/axasia.png?size=120" width="60" alt="@axasia" title="@axasia"></a>
+  <a href="https://github.com/FlaSh000-ooo"><img src="https://github.com/FlaSh000-ooo.png?size=120" width="60" alt="@FlaSh000-ooo" title="@FlaSh000-ooo"></a>
+  <a href="https://github.com/flcYtb"><img src="https://github.com/flcYtb.png?size=120" width="60" alt="@flcYtb" title="@flcYtb"></a>
+  <a href="https://github.com/leeneely744"><img src="https://github.com/leeneely744.png?size=120" width="60" alt="@leeneely744" title="@leeneely744"></a>
+  <a href="https://github.com/tyamori"><img src="https://github.com/tyamori.png?size=120" width="60" alt="@tyamori" title="@tyamori"></a>
+  <a href="https://github.com/oogatta"><img src="https://github.com/oogatta.png?size=120" width="60" alt="@oogatta" title="@oogatta"></a>
+  <a href="https://github.com/godeater7141"><img src="https://github.com/godeater7141.png?size=120" width="60" alt="@godeater7141" title="@godeater7141"></a>
+  <a href="https://github.com/mahito1594"><img src="https://github.com/mahito1594.png?size=120" width="60" alt="@mahito1594" title="@mahito1594"></a>
 </p>
 <!-- sponsors:end -->
 <sub>名前を公開にして応援してくださった方を載せています。</sub>
